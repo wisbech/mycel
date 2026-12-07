@@ -1,0 +1,7 @@
+{
+  "name": "mycel",
+  "version": "1.0.0",
+  "description": "A network of small brains: fresh sessions from a brief, captures routed to the right brain, live awareness between sibling sessions. Instructions: adapters/AGENTS.snippet.md (mycel adapters writes it into AGENTS.md).",
+  "author": { "name": "wisbech" },
+  "keywords": ["memory", "brain", "handoff", "sessions"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "mycel",
+  "description": "mycel — a network of small brains for working with agents in bursts.",
+  "owner": { "name": "wisbech" },
+  "plugins": [
+    {
+      "name": "mycel",
+      "source": "./packages/claude-code",
+      "description": "One door (/mycel), briefs for fresh sessions, captures routed to the right brain, live intent between sibling sessions."
+    }
+  ]
+}

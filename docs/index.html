@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>mycel — Skill-first state for AI coding agents</title>
+  <meta name="description" content="Stop paying to re-read 200k-token agent transcripts. Give any coding agent a cold start in 2 KB of plain Markdown." />
+  <meta property="og:title" content="mycel — Skill-first state for AI coding agents" />
+  <meta property="og:description" content="Give every coding agent a cold start in 2 KB of plain Markdown. Zero runtime required; optional 156 KB CLI for hooks, feeds, checks, and conflict-free Git sync." />
+  <meta property="og:image" content="https://wisbech.github.io/mycel/assets/logo.png" />
+  <meta property="og:url" content="https://wisbech.github.io/mycel/" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="./assets/logo.svg" />
+  <style>
+    :root {
+      --bg: #080c11;
+      --surface: #0e1520;
+      --surface-2: #131c2b;
+      --border: #1e2a3c;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --dim: #64748b;
+      --emerald: #34d399;
+      --emerald-dim: rgba(52, 211, 153, 0.12);
+      --emerald-border: rgba(52, 211, 153, 0.32);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.10);
+      --coral: #f87171;
+      --coral-dim: rgba(248, 113, 113, 0.10);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(900px 480px at 20% -5%, rgba(16, 185, 129, 0.14), transparent 60%),
+        radial-gradient(760px 440px at 85% 10%, rgba(56, 189, 248, 0.11), transparent 60%),
+        radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px),
+        var(--bg);
+      background-size: auto, auto, 28px 28px, auto;
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    code, pre { font-family: var(--mono); }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(8, 12, 17, 0.8);
+      border-bottom: 1px solid rgba(30, 42, 60, 0.7);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    .brand img { width: 30px; height: 30px; border-radius: 7px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.92rem; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    /* Hero */
+    .hero { padding: 72px 0 48px; text-align: center; }
+    .hero-logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 20px;
+      box-shadow: 0 0 48px rgba(52, 211, 153, 0.25);
+      margin-bottom: 20px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+    }
+    h1 {
+      margin: 20px auto 16px;
+      max-width: 780px;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+    h1 span { color: var(--emerald); }
+    .lead {
+      max-width: 650px;
+      margin: 0 auto 30px;
+      font-size: 1.15rem;
+      color: var(--muted);
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 44px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: #324663; }
+    .btn-primary {
+      background: var(--emerald);
+      color: #05130e;
+      border-color: var(--emerald);
+    }
+    .btn-primary:hover { background: #4ae2a8; border-color: #4ae2a8; }
+    .demo-frame {
+      max-width: 920px;
+      margin: 0 auto;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 8px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(52, 211, 153, 0.08);
+    }
+    .demo-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .sec-head { margin-bottom: 28px; }
+    .sec-head h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.55rem, 3vw, 2.1rem);
+      letter-spacing: -0.025em;
+    }
+    .sec-head p { margin: 0; color: var(--muted); max-width: 680px; }
+
+    /* Contrast cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .card.bad { background: linear-gradient(180deg, rgba(248, 113, 113, 0.05), var(--surface)); border-color: rgba(248, 113, 113, 0.25); }
+    .card.good { background: linear-gradient(180deg, rgba(52, 211, 153, 0.06), var(--surface)); border-color: var(--emerald-border); }
+    .tag {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .tag-bad { background: var(--coral-dim); color: var(--coral); }
+    .tag-good { background: var(--emerald-dim); color: var(--emerald); }
+    .tag-cyan { background: var(--cyan-dim); color: var(--cyan); }
+    .card h3 { margin: 0 0 10px; font-size: 1.15rem; }
+    .card ul { margin: 0; padding-left: 18px; color: var(--muted); }
+    .card li + li { margin-top: 8px; }
+
+    /* Quickstart tabs */
+    .tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      cursor: pointer;
+      border: 0;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: transparent;
+    }
+    .tab-btn.active { background: var(--emerald-dim); color: var(--emerald); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .code-box {
+      position: relative;
+      background: #0a0f17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .copy-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+    }
+    .copy-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+    .code-box pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: #d6e2ee;
+    }
+
+    /* Bento grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .verb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .verb-card code {
+      display: inline-block;
+      color: var(--emerald);
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .verb-card p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+    .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .foot-links a:hover { color: var(--emerald); }
+
+    @media (max-width: 820px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .nav-links a.hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <img src="./assets/logo.svg" alt="mycel mark" />
+        <span>mycel</span>
+      </a>
+      <nav class="nav-links">
+        <a class="hide-sm" href="#quickstart">Quickstart</a>
+        <a class="hide-sm" href="#features">Six Verbs</a>
+        <a href="https://github.com/wisbech/mycel/blob/main/docs/architecture.md">Architecture</a>
+        <a class="nav-pill" href="https://github.com/wisbech/mycel">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <img class="hero-logo" src="./assets/logo.png" alt="mycel geometric mycelium network logo" />
+      <div><span class="eyebrow">v1.0.0 · MIT · ZERO DEPENDENCIES</span></div>
+      <h1>Give any coding agent a cold start in <span>2 KB of Markdown</span>.</h1>
+      <p class="lead">
+        Stop paying to re-read 200k-token session transcripts. Keep your project's goal, boundaries, next step, and checkable proof of done in plain files under <code>.mycel/</code>.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#quickstart">Start in 30 seconds</a>
+        <a class="btn" href="https://github.com/wisbech/mycel">View on GitHub</a>
+        <a class="btn" href="https://github.com/wisbech/mycel/releases/tag/v1.0.0">Download CLI v1.0.0</a>
+      </div>
+      <div class="demo-frame">
+        <img src="./assets/demo.gif" alt="mycel v1.0.0 terminal demo showing init, 2 KB cold-start brief, 6/6 check, and signed sync" />
+      </div>
+    </section>
+
+    <section id="why">
+      <div class="sec-head">
+        <h2>Make the repo the state, not the chat transcript.</h2>
+        <p>Long-running AI sessions fail for predictable reasons. Moving state into <code>.mycel/</code> flips all four.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card bad">
+          <span class="tag tag-bad">LONG SESSIONS</span>
+          <h3>Cost climbs &amp; context disappears</h3>
+          <ul>
+            <li>Every prompt re-sends an expanding history of dead ends.</li>
+            <li>Context is trapped in one window — teammates, worktrees, and tomorrow's session start blind.</li>
+            <li>Stray ideas hijack the current task because there's nowhere safe to park them.</li>
+            <li>"Done" is a vibe, never a command anyone can re-run.</li>
+          </ul>
+        </div>
+        <div class="card good">
+          <span class="tag tag-good">MYCEL BURSTS</span>
+          <h3>Fresh, cheap, verifiable on every turn</h3>
+          <ul>
+            <li>Every new session opens with a ~2 KB brief: goal, check, boundaries, open work, next step.</li>
+            <li>Works with zero runtime in Claude Code, Codex, Cursor, OpenCode, or any Markdown agent.</li>
+            <li>Off-goal ideas go to intake or <code>## Later</code> — never into active work.</li>
+            <li><code>goal_check</code> runs on a clean throwaway worktree of <code>HEAD</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="sec-head">
+        <h2>Start in 30 seconds</h2>
+        <p>Pick zero-install Markdown files, or add the single-file Node 20+ / Bun CLI for hooks, feeds, checks, and Git sync.</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="no-cli" type="button">Option 1: Zero runtime (2 Markdown files + Skill)</button>
+        <button class="tab-btn" data-tab="with-cli" type="button">Option 2: Optional 1-file CLI (Node 20+ / Bun)</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-no-cli">
+        <div class="grid-2">
+          <div class="code-box">
+            <div class="code-head">
+              <span>.mycel/card.md</span>
+              <button class="copy-btn" data-copy="card-snippet" type="button">Copy</button>
+            </div>
+            <pre id="card-snippet">---
+type: project
+status: active
+goal: ship reliable API migrations with zero downtime
+goal_check: run: bun test
+---
+## Why
+Fresh sessions re-read only this folder. Start here: README.md.
+## Boundaries
+- Keep changes inside packages/api. Off-goal ideas go under Later.
+## Subgoals
+- [ ] [s1] Add lock-timeout guard
+## Next step
+Wire retry backoff into worker pool.</pre>
+          </div>
+          <div class="code-box">
+            <div class="code-head">
+              <span>.mycel/map.md</span>
+              <button class="copy-btn" data-copy="map-snippet" type="button">Copy</button>
+            </div>
+            <pre id="map-snippet">---
+name: acme-api
+---
+card.md: goal, boundaries, subgoals, next step
+README.md: setup and local commands
+src/: application source
+tests/: test suite</pre>
+          </div>
+        </div>
+        <p style="color: var(--muted); margin-top: 4px;">
+          Then paste <a href="https://github.com/wisbech/mycel/blob/main/packages/core/adapters/AGENTS.snippet.md" style="color: var(--emerald); text-decoration: underline;"><code>AGENTS.snippet.md</code></a> into your <code>AGENTS.md</code> or load <a href="https://github.com/wisbech/mycel/blob/main/packages/core/skills/mycel/SKILL.md" style="color: var(--emerald); text-decoration: underline;"><code>SKILL.md</code></a>. Done — nothing installed.
+        </p>
+      </div>
+
+      <div class="tab-panel" id="tab-with-cli">
+        <div class="code-box">
+          <div class="code-head">
+            <span>Install pre-built Node 20+ / Bun bundle (no npm or Bun build required)</span>
+            <button class="copy-btn" data-copy="cli-snippet" type="button">Copy</button>
+          </div>
+          <pre id="cli-snippet">mkdir -p ~/.local/bin
+curl -fsSL https://github.com/wisbech/mycel/releases/download/v1.0.0/mycel.mjs -o ~/.local/bin/mycel
+curl -fsSL https://github.com/wisbech/mycel/releases/download/v1.0.0/mycel-hook.mjs -o ~/.local/bin/mycel-hook.mjs
+chmod +x ~/.local/bin/mycel ~/.local/bin/mycel-hook.mjs
+
+cd your-project && mycel init</pre>
+        </div>
+        <p style="color: var(--muted); margin-top: 4px;">
+          Verify with <code>mycel check --lint &amp;&amp; mycel check --coldstart</code>. Runtime state stays outside your tracked files in <code>.git/mycel/</code> or <code>~/.cache/mycel</code>.
+        </p>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="sec-head">
+        <h2>Six verbs — plus teams, feeds, and hooks when you need them</h2>
+        <p>Start with two files today. Add automation only where it earns its keep.</p>
+      </div>
+      <div class="grid-3">
+        <div class="verb-card">
+          <code>mycel init</code>
+          <p>Scaffold <code>.mycel/</code> (deriving project name from the folder) or opt into a personal cross-project <code>mycel.md</code> registry with <code>--root</code>.</p>
+        </div>
+        <div class="verb-card">
+          <code>mycel brief</code>
+          <p>Render a crisp ~2 KB brief from <code>card.md</code>, live sibling activity, and relevant map/note paths — auto-injected by the 47 KB Claude Code hook.</p>
+        </div>
+        <div class="verb-card">
+          <code>mycel distill</code>
+          <p>Review captured ideas and proposals awaiting triage; approve into <code>card.md</code> or dismiss with a reason.</p>
+        </div>
+        <div class="verb-card">
+          <code>mycel feed run</code>
+          <p>Run any executable printing JSON Lines + a cursor into intake. Generic by design, with copyable GitHub, bookmark, and launchd examples.</p>
+        </div>
+        <div class="verb-card">
+          <code>mycel sync [--sign]</code>
+          <p>Sync shared team brains (<code>shared: true</code>) via per-actor Git refs (<code>refs/mycel/&lt;actor&gt;</code>) and pure set-union segments — 0 merge conflicts.</p>
+        </div>
+        <div class="verb-card">
+          <code>mycel check</code>
+          <p>Verify inert <code>.mycel/</code> rules (broken refs, <code>+x</code> file guard, <code>.gitignore</code>-aware map drift), run <code>--judge</code> on HEAD, or score <code>--coldstart</code> (6/6).</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <span>mycel v1.0.0 — MIT Licensed</span>
+      <div class="foot-links">
+        <a href="https://github.com/wisbech/mycel">Repository</a>
+        <a href="https://github.com/wisbech/mycel/releases/tag/v1.0.0">v1.0.0 Release</a>
+        <a href="https://github.com/wisbech/mycel/blob/main/docs/architecture.md">Architecture</a>
+        <a href="https://github.com/wisbech/mycel/blob/main/LICENSE">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = document.getElementById(btn.dataset.copy).textContent;
+        await navigator.clipboard.writeText(text);
+        const prev = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      });
+    });
+  </script>
+</body>
+</html>

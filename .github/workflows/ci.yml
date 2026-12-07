@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: bun install --frozen-lockfile
+      - run: bun test
+      - run: bun run build
+      - name: The repo's own brain passes lint and cold-start (standalone, no brain root)
+        run: |
+          MYCEL_ROOT="" node dist/mycel.mjs check --lint
+          MYCEL_ROOT="" node dist/mycel.mjs check --coldstart
+      - name: Smoke test dist/mycel.mjs and dist/mycel-hook.mjs under Node 22 without a brain root
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          repo="$work/ci-demo"
+          mkdir -p "$repo"
+          cd "$repo"
+          cli="$GITHUB_WORKSPACE/dist/mycel.mjs"
+          hook="$GITHUB_WORKSPACE/dist/mycel-hook.mjs"
+          export MYCEL_ROOT=""
+          node "$cli" init
+          node "$cli" help
+          node "$cli" brief
+          node "$cli" actor
+          node "$cli" check --lint
+          out1=$(printf '{"session_id":"ci-s1","prompt":"hello"}' | node "$hook" UserPromptSubmit)
+          echo "$out1" | grep -q "## mycel brief:"
+          ! echo "$out1" | grep -q "Owner's words"
+          out2=$(printf '{"session_id":"ci-s2","prompt":"hello"}' | node "$cli" hook UserPromptSubmit)
+          echo "$out2" | grep -q "## mycel brief:"
+          ! echo "$out2" | grep -q "Owner's words"
+          test ! -e "$HOME/mycel-root"
+          test ! -e /tmp/no-mycel-root

@@ -1,0 +1,9 @@
+{
+  "name": "mycel-repo",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "bin": { "mycel": "src/cli.ts" },
+  "scripts": { "test": "bun test", "build": "bun scripts/build.ts" }
+}

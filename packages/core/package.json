@@ -1,0 +1,13 @@
+{
+  "name": "mycel",
+  "version": "1.0.0",
+  "description": "Skill-first state and zero-conflict git sync for AI coding agents",
+  "license": "MIT",
+  "repository": "https://github.com/wisbech/mycel",
+  "keywords": ["mycel", "ai-agents", "context", "skills", "git"],
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "bin": { "mycel": "dist/mycel.mjs" },
+  "files": ["dist", "skills", "adapters", "flows", "templates"],
+  "scripts": { "build": "bun ../../scripts/build.ts" }
+}

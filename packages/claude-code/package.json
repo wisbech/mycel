@@ -1,0 +1,7 @@
+{
+  "name": "@mycel/claude-code",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": { "mycel-hook": "bin/mycel-hook.ts" },
+  "dependencies": { "mycel": "workspace:*" }
+}

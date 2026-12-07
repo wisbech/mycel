@@ -1,0 +1,60 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "mycel-repo",
+    },
+    "packages/claude-code": {
+      "name": "@mycel/claude-code",
+      "version": "0.2.0",
+      "bin": {
+        "mycel-hook": "bin/mycel-hook.ts",
+        "mycel-stats": "bin/mycel-stats.ts",
+      },
+      "dependencies": {
+        "mycel": "workspace:*",
+      },
+    },
+    "packages/codex": {
+      "name": "@mycel/codex",
+      "version": "0.2.0",
+    },
+    "packages/core": {
+      "name": "mycel",
+      "version": "0.2.0",
+      "bin": {
+        "mycel": "src/cli.ts",
+      },
+    },
+    "packages/feed": {
+      "name": "@mycel/feed",
+      "version": "0.2.0",
+      "bin": {
+        "mycel-harvest": "bin/mycel-harvest.ts",
+        "mycel-digest": "bin/mycel-digest.ts",
+        "mycel-schedule": "bin/mycel-schedule.ts",
+        "mycel-fresh": "bin/mycel-fresh.ts",
+        "mycel-seed-knowledge": "bin/mycel-seed-knowledge.ts",
+      },
+      "dependencies": {
+        "mycel": "workspace:*",
+      },
+    },
+    "packages/opencode": {
+      "name": "@mycel/opencode",
+      "version": "0.2.0",
+    },
+  },
+  "packages": {
+    "@mycel/claude-code": ["@mycel/claude-code@workspace:packages/claude-code"],
+
+    "@mycel/codex": ["@mycel/codex@workspace:packages/codex"],
+
+    "@mycel/feed": ["@mycel/feed@workspace:packages/feed"],
+
+    "@mycel/opencode": ["@mycel/opencode@workspace:packages/opencode"],
+
+    "mycel": ["mycel@workspace:packages/core"],
+  }
+}

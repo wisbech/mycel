@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Copy to ~/Library/LaunchAgents/com.example.mycel-feed.plist, replace every /path/to/ placeholder,
+     then: launchctl load ~/Library/LaunchAgents/com.example.mycel-feed.plist -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.example.mycel-feed</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/path/to/mycel</string>
+    <string>feed</string>
+    <string>run</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>900</integer>
+  <key>RunAtLoad</key>
+  <true/>
+  <!-- launchd starts with a minimal PATH: include the folders holding bun and gh -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/path/to/bin:/usr/local/bin:/usr/bin:/bin</string>
+    <key>MYCEL_ROOT</key>
+    <string>/path/to/mycel-root</string>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/path/to/logs/mycel-feed.log</string>
+  <key>StandardErrorPath</key>
+  <string>/path/to/logs/mycel-feed.err.log</string>
+</dict>
+</plist>
